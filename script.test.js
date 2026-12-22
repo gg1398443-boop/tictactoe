@@ -1,3 +1,17 @@
+describe('HELPER FUNCTION: sum of arrays', () => {
+    const sum = require('./script.js').sum
+
+    it('sums array correctly', () => {
+        expect(sum([1, 2, 3])).toBe(6)
+    })
+    it('sums array correctly', () => {
+        expect(sum([7, 9, 88])).toBe(104)
+    })
+    it('sums array correctly', () => {
+        expect(sum([0, -3, 55])).toBe(52)
+    })
+})
+
 describe('HELPER FUNCTION: values exists in array?', () => {
     const isArrayEqual = require('./script').isArrayEqual
 
@@ -170,29 +184,46 @@ describe('board', () => {
                     expect(board[type].get()).toEqual([[1, 1], [1, 2], [2, 2], [3, 3], [4, 5], [1, 6]])
                 })
                 it('if setting it to the same location, it does not work', () => {
-                    const board = createBoard(players)
-                    board[type].set(1, 1)
-                    board[type].set(1, 1)
-                    expect(board[type].get()).toEqual([[1, 1]])
+                    expect(() => {
+                        const board = createBoard(players)
+                        board[type].set(1, 1)
+                        board[type].set(1, 1)
+
+                        board[type].get()
+                    }).toThrow(TypeError)
                 })
                 it('if setting it to someone else\'s location, it does not work', () => {
-                    const board = createBoard(players)
-                    if (players.length <= index + 1) {
-                        board[players[0]].set(1, 1)
-                    }
-                    else {
-                        board[players[index + 1]].set(1, 1)
-                    }
+                    expect(() => {
+                        const board = createBoard(players)
+                        if (players.length <= index + 1) {
+                            board[players[0]].set(1, 1)
+                        }
+                        else {
+                            board[players[index + 1]].set(1, 1)
+                        }
 
-                    board[type].set(1, 1)
-                    expect(board[type].get()).toEqual([])
+                        board[type].set(1, 1)
+
+                        board[type].get()
+                    }).toThrow(TypeError)
                 })
 
-                it('ignores values given to it outside the row and column boundaries (if defined)', () => {
-                    const board = createBoard(players, 3, 3)
+                it('ignores values given to it outside the row and column positive boundaries (if defined)', () => {
+                    expect(() => {
+                        const board = createBoard(players, 3, 3)
+                        board[type].set(4, 4)
 
-                    board[type].set(4, 4)
-                    expect(board[type].get()).toEqual([])
+                        board[type].get()
+                    }).toThrow(RangeError)
+                })
+
+                it('ignores locations with values bellow 0', () => {
+                    expect(() => {
+                        const board = createBoard(players)
+
+                        board[type].set(-4, -4)
+                        board[type].get()
+                    }).toThrow(RangeError)
                 })
             })
 
@@ -220,6 +251,16 @@ describe('board', () => {
 
             const board = createBoard(players)
             expect(board.get()).toEqual({ a: [], b: [], c: [] })
+        })
+
+        it('returns many arrays', () => {
+            const players = ["a", "b", "c"]
+
+            const board = createBoard(players)
+            board.a.set(1, 1)
+            board.a.set(2, 1)
+            board.a.set(0, 1)
+            expect(board.get()).toEqual({ a: [[1, 1], [2, 1], [0, 1]], b: [], c: [] })
         })
     })
 
@@ -264,7 +305,7 @@ describe('tictactoe game function', () => {
         it(
             'returns the board with the spot we marked',
             () => {
-                const ticTacToe = createTicTacToe()
+                const ticTacToe = createTicTacToe();
 
                 expect(ticTacToe.markSpot(1, 1)).toEqual({
                     circle: [[1, 1]],
@@ -272,5 +313,187 @@ describe('tictactoe game function', () => {
                 })
             }
         )
+        it(
+            'returns the board with the spot we marked',
+            () => {
+                const ticTacToe = createTicTacToe();
+
+                expect(ticTacToe.markSpot(2, 1)).toEqual({
+                    circle: [[2, 1]],
+                    cross: []
+                })
+            }
+        )
+        it(
+            'returns the board with the spot we marked',
+            () => {
+                const ticTacToe = createTicTacToe();
+
+                expect(ticTacToe.markSpot(2, 2)).toEqual({
+                    circle: [[2, 2]],
+                    cross: []
+                })
+            }
+        )
+
+
+        it(
+            'returns the board without the spot we marked if out of boundaries',
+            () => {
+                const ticTacToe = createTicTacToe();
+
+                expect(ticTacToe.markSpot(6, 6)).toEqual({
+                    circle: [],
+                    cross: []
+                })
+            }
+        )
+        it(
+            'returns the board without the spot we marked if out of boundaries',
+            () => {
+                const ticTacToe = createTicTacToe();
+
+                expect(ticTacToe.markSpot(-6, -6)).toEqual({
+                    circle: [],
+                    cross: []
+                })
+            }
+        )
+        it(
+            'switches the user when we mark a spot twice',
+            () => {
+                const ticTacToe = createTicTacToe();
+
+                ticTacToe.markSpot(1, 1)
+                ticTacToe.markSpot(2, 2)
+                expect(ticTacToe.markSpot(2, 2)).toEqual({
+                    circle: [[1, 1]],
+                    cross: [[2, 2]]
+                })
+            }
+        )
+        it(
+            'when same spot is marked, it is not accounted for',
+            () => {
+                const ticTacToe = createTicTacToe();
+
+                ticTacToe.markSpot(1, 1)
+                expect(ticTacToe.markSpot(1, 1)).toEqual({
+                    circle: [[1, 1]],
+                    cross: []
+                })
+            }
+        )
+        it(
+            'does not cycle user if input was invalid',
+            () => {
+                const ticTacToe = createTicTacToe();
+
+                ticTacToe.markSpot(1, 1)
+                ticTacToe.markSpot(1, 1)
+                expect(ticTacToe.markSpot(1, 2)).toEqual({
+                    circle: [[1, 1]],
+                    cross: [[1, 2]]
+                })
+            }
+        )
+    })
+    describe('checkWin()', () => {
+        describe('returns true', () => {
+            const win_positions = [
+                [[0, 0], [1, 0], [1, 1], [0, 2], [2, 2]],
+                [[0, 0], [1, 0], [0, 1], [2, 1], [0, 2]],
+                [[0, 2], [0, 1], [1, 2], [1, 0], [2, 2]],
+                [[0, 0], [0, 1], [1, 0], [1, 2], [2, 0]],
+                [[2, 0], [1, 0], [2, 1], [0, 1], [2, 2]],
+                [[2, 0], [0, 0], [1, 1], [1, 2], [0, 2]],
+                [[0, 0], [1, 0], [1, 1], [0, 1], [2, 2]]
+            ];
+
+            win_positions.forEach(position => {
+                it('returns true if it is a win state (0)', () => {
+                    const ticTacToe = createTicTacToe();
+                    position.forEach(spot => {
+                        ticTacToe.markSpot(...spot)
+                    })
+                    expect(ticTacToe.checkWin()).toBe(true)
+                })
+            })
+        })
+
+        describe('returns false', () => {
+            const lose_positions = [
+                [[0, 0], [1, 0], [0, 1], [2, 2]],
+                [[0, 0], [1, 0], [1, 1], [0, 1]],
+                [[0, 0], [1, 0], [1, 1], [0, 2], [2, 0], [1, 2]],
+                [[0, 2], [0, 0], [1, 1], [0, 1]],
+                [[0, 1], [0, 0], [1, 0], [1, 1], [2, 1], [0, 2]],
+                [[0, 2], [0, 1], [1, 2], [1, 1], [2, 1], [2, 2]],
+                [[1, 1], [0, 0], [0, 2], [2, 2]],
+            ];
+
+            lose_positions.forEach(position => {
+                it('returns true if it is a win state (0)', () => {
+                    const ticTacToe = createTicTacToe();
+                    position.forEach(spot => {
+                        ticTacToe.markSpot(...spot)
+                    })
+                    expect(ticTacToe.checkWin()).toBe(false)
+                })
+            })
+        })
+    })
+
+    describe('checkStalemate()', () => {
+        it('returns true if board is filled', () => {
+            const filled_board = [
+                [0, 0], [0, 1], [0, 2],
+                [1, 0], [1, 1], [1, 2],
+                [2, 0], [2, 1], [2, 2],
+            ]
+
+            const ticTacToe = createTicTacToe()
+            filled_board.forEach(spot => {
+                ticTacToe.markSpot(...spot)
+            })
+            expect(ticTacToe.checkStalemate()).toBe(true)
+        })
+
+        describe('not stalemate yet', () => {
+            const almost_filled_boards = [
+                [
+                    [0, 0], [0, 1], [0, 2],
+                    [1, 0], [1, 1], [1, 2],
+                    [2, 0], [2, 1]
+                ],
+                [
+                    [0, 1], [0, 2],
+                    [1, 0], [1, 1], [1, 2],
+                    [2, 0], [2, 1]
+                ],
+                [
+                    [0, 1], [0, 2],
+                    [1, 0], [1, 2],
+                    [2, 0], [2, 1]
+                ],
+                [
+                    [0, 1],
+                    [1, 0],
+                    [2, 0], [2, 1]
+                ],
+                []
+            ];
+
+            almost_filled_boards.forEach(almost_filled_board => {
+                it('returns false if board is not filled yet', () => {
+                    const ticTacToe = createTicTacToe()
+                    almost_filled_board.forEach(spot => {
+                        ticTacToe.markSpot(...spot)
+                    })
+                    expect(ticTacToe.checkStalemate()).toBe(false)
+                })
+            })
+        })
+
     })
 })
