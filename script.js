@@ -2,6 +2,10 @@ const sum = (array) => {
     return array.reduce((a, b) => a + b, 0)
 }
 
+const spotsTo2DArray = (spots) => {
+    return Object.values(spots).flat()
+}
+
 const isArrayEqual = (a, b) => {
     if ((JSON.stringify(a)).indexOf(JSON.stringify(b)) != -1) {
         return true;
@@ -130,7 +134,7 @@ function createBoard(players, max_row_index = null, max_column_index = null) {
     }
 
     const obj = {}
-    for (i in players) {
+    for (let i in players) {
         obj[players[i]] = player(players[i])
     }
 
@@ -139,7 +143,7 @@ function createBoard(players, max_row_index = null, max_column_index = null) {
     }
 
     const clear = () => {
-        for (i in players) {
+        for (let i in players) {
             spots[players[i]] = []
         }
     }
@@ -173,7 +177,7 @@ function createTicTacToe() {
         }
 
         let total = 0
-        for (i in canvas_board) {
+        for (let i in canvas_board) {
             total += sum(canvas_board[i])
         }
 
@@ -181,6 +185,7 @@ function createTicTacToe() {
             return false
         }
         else {
+            board.clear()
             return true
         }
     }
@@ -254,18 +259,13 @@ function createTicTacToe() {
 
             const locations = board[players[player_index]].get()
 
-            console.log("LOCATIONS:", locations)
-
             for (location_index in locations) {
-                console.log("INDEX:", location_index, "LOCATION:", locations[location_index])
                 canvas_board[locations[location_index][0]][locations[location_index][1]] = 1
             }
 
             if (findConnected3(canvas_board)) {
-                return true
-            }
-            else {
-                return false
+                board.clear()
+                return players[player_index]
             }
         }
 
@@ -290,9 +290,8 @@ function createTicTacToe() {
     }
 }
 
-const ticTacToe = createTicTacToe()
-
-module.exports = {
+/* module.exports = {
+    spotsTo2DArray,
     sum,
     isArrayEqual,
     hasArrayInArray,
@@ -301,4 +300,99 @@ module.exports = {
     createCurrentUser,
     createBoard,
     createTicTacToe
-};
+}; */
+
+function displayBoard(game, points) {
+    const board = document.querySelector("#board")
+
+    for (let i = 0; i < 9; i++) {
+        const row = Math.floor(i / 3)
+        const column = i % 3
+
+        const spot = document.createElement("div")
+        spot.id = `spot-${row}-${column}`
+        spot.textContent = "-"
+        spot.addEventListener("click", () => {
+            const obj = game.markSpot(row, column);
+
+            Object.keys(obj).forEach(player => {
+                Object.values(obj[player]).forEach(location => {
+                    const [row, column] = location;
+
+                    const spot = document.querySelector(`#spot-${row}-${column}`);
+                    if (player == "circle") {
+                        spot.textContent = "O";
+                    }
+                    else if (player == "cross") {
+                        spot.textContent = "X";
+                    }
+                })
+            })
+
+            setTimeout(300);
+
+            const winner = game.checkWin();
+
+            console.log(winner)
+
+            if (winner != false) {
+                points[winner].add()
+
+                const children_list = board.children;
+
+                [...children_list].forEach(child => {
+                    child.textContent = "-"
+                })
+            }
+
+            if (game.checkStalemate()) {
+                const children_list = board.children;
+
+                [...children_list].forEach(child => {
+                    child.textContent = "-"
+                })
+            }
+        })
+
+        board.appendChild(spot)
+    }
+}
+
+function displayPointsPanel(players) {
+    const pointsPanel = createPointsPanel(players)
+
+    const display = document.querySelector("#points")
+
+    const update = () => {
+        display.textContent = pointsPanel.to_str()
+    }
+    update()
+
+    const point_field = (name) => {
+        const add = () => {
+            pointsPanel[name].add()
+            update()
+        }
+
+        const get = () => {
+            pointsPanel[name].add()
+            update()
+        }
+
+        return {
+            add,
+            get
+        }
+    }
+
+    const obj = {};
+    players.forEach(type_name => {
+        obj[type_name] = point_field(type_name)
+    });
+
+    return obj
+}
+
+const game = createTicTacToe()
+const pointsPanel = displayPointsPanel(["circle", "cross"])
+displayBoard(game, pointsPanel)

@@ -1,3 +1,19 @@
+describe("HELPER FUNCTION: spotsTo2DArray", () => {
+    it('works', () => {
+        const spotsTo2DArray = require('./script.js').spotsTo2DArray
+
+        expect(spotsTo2DArray({
+            a: [1, 2, 3],
+            b: [1, 2, 3],
+            c: [1, 2, 3],
+        })).toEqual([
+            1, 2, 3,
+            1, 2, 3,
+            1, 2, 3,
+        ])
+    })
+})
+
 describe('HELPER FUNCTION: sum of arrays', () => {
     const sum = require('./script.js').sum
 
@@ -400,7 +416,7 @@ describe('tictactoe game function', () => {
     })
     describe('checkWin()', () => {
         describe('returns true', () => {
-            const win_positions = [
+            const circle_win_positions = [
                 [[0, 0], [1, 0], [1, 1], [0, 2], [2, 2]],
                 [[0, 0], [1, 0], [0, 1], [2, 1], [0, 2]],
                 [[0, 2], [0, 1], [1, 2], [1, 0], [2, 2]],
@@ -410,13 +426,32 @@ describe('tictactoe game function', () => {
                 [[0, 0], [1, 0], [1, 1], [0, 1], [2, 2]]
             ];
 
-            win_positions.forEach(position => {
-                it('returns true if it is a win state (0)', () => {
+            circle_win_positions.forEach((position, index) => {
+                it(`returns true if it is a win state (${index})`, () => {
                     const ticTacToe = createTicTacToe();
                     position.forEach(spot => {
                         ticTacToe.markSpot(...spot)
                     })
-                    expect(ticTacToe.checkWin()).toBe(true)
+                    expect(ticTacToe.checkWin()).toBe("circle")
+                })
+            })
+
+            const cross_win_positions = [
+                [[0, 2], [0, 0], [1, 2], [1, 1], [2, 1], [2, 2]],
+                [[0, 1], [0, 2], [1, 1], [1, 2], [2, 0], [2, 2]],
+                [[1, 0], [0, 0], [2, 1], [0, 1], [1, 2], [0, 2]],
+                [[0, 0], [1, 0], [2, 1], [1, 1], [2, 2], [1, 2]],
+                [[1, 0], [0, 1], [0, 2], [1, 1], [2, 2], [2, 1]],
+                [[0, 1], [0, 0], [0, 2], [1, 0], [2, 2], [2, 0]],
+            ]
+
+            cross_win_positions.forEach((position, index) => {
+                it(`returns true if it is a win state (${index})`, () => {
+                    const ticTacToe = createTicTacToe();
+                    position.forEach(spot => {
+                        ticTacToe.markSpot(...spot)
+                    })
+                    expect(ticTacToe.checkWin()).toBe("cross")
                 })
             })
         })

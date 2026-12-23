@@ -8,10 +8,13 @@
   "main": "index.js",
   "scripts": {
     "test": "jest",
-    "watch": "jest --watch *.js"
+    "watch": "jest --watch script.js script.test.js"
   },
   "devDependencies": {
-    "@babel/preset-env": "^7.29.20",
-    "jest": "^30.5.2"
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.8",
+    "babel-jest": "^30.5.2",
+    "jest": "^30.5.2",
+    "typescript": "^7.1.2"
   }
 }
