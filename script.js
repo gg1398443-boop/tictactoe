@@ -283,10 +283,15 @@ function createTicTacToe() {
         }
     }
 
+    const currentUserName = () => {
+        return currentUser.get()
+    }
+
     return {
         markSpot,
         checkWin,
-        checkStalemate
+        checkStalemate,
+        currentUser: currentUserName
     }
 }
 
@@ -302,7 +307,8 @@ function createTicTacToe() {
     createTicTacToe
 }; */
 
-function displayBoard(game, points) {
+function displayBoard(game, points, currentPlayerDisplay) {
+    currentPlayerDisplay(game.currentUser())
     const board = document.querySelector("#board")
 
     for (let i = 0; i < 9; i++) {
@@ -310,10 +316,12 @@ function displayBoard(game, points) {
         const column = i % 3
 
         const spot = document.createElement("div")
+        spot.classList.add("spot")
         spot.id = `spot-${row}-${column}`
         spot.textContent = "-"
         spot.addEventListener("click", () => {
             const obj = game.markSpot(row, column);
+            currentPlayerDisplay(game.currentUser())
 
             Object.keys(obj).forEach(player => {
                 Object.values(obj[player]).forEach(location => {
@@ -393,6 +401,11 @@ function displayPointsPanel(players) {
     return obj
 }
 
+function currentPlayerDisplay(player) {
+    const display = document.querySelector("#player")
+    display.textContent = player
+}
+
 const game = createTicTacToe()
 const pointsPanel = displayPointsPanel(["circle", "cross"])
-displayBoard(game, pointsPanel)
+displayBoard(game, pointsPanel, currentPlayerDisplay)
